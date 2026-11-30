@@ -1,0 +1,82 @@
+ansible-v3
+==========
+1. make sure group_vars/all.yaml backend host address is with alb or not
+2. frontend role roboshop.conf.j2 hosts address are correct
+3. make sure you provide in group_vars/all
+	mysql_root_password: RoboShop@1
+	rabbitmq_user: rabbitmq
+	rabbitmq_password: rabbitmq123
+	shipping_db_user: shipping
+	shipping_db_password: RoboShop@1
+4. make sure backend alb accepts connections from all backend components
+5. component systemctl service files check port number, should be 80
+
+cloudfront
+==========
+
+Application -> DB
+	1. application opens connection to DB
+	2. run the query and get results
+	3. close the connection
+	
+C R U D
+
+app -> cache(RAM) -> DB(HD)
+TTL
+HD -> RAM -> program
+
+product images/description/faq, specifications, etc...
+
+app -> DB
+app will keep it in cache.
+if someone updates the description, then application invalidates the cache
+or
+if it is more than TTL
+
+Netflix -> US Webseries(USA)
+
+cloudfront is AWS content delivery network. It keeps web content at the edge locations probably hundreds of locations around the world. A user in HYD gets the content from HYD edge location instead of US.
+
+USER-1 -> Netflix -> Edge location -> fetch from US and store it in HYD edge location
+USER-2 -> Netflix -> Edge location
+
+US Server -> Origin server
+HYD Server -> Caching edge server
+
+1. speed. instead of hitting origin everytime we get same content from nearest edge location
+2. load on origin is reduced
+3. cost is also low. cloudfront cost data transfer cost is less than EC2 or ALB.
+4. we can apply security services to CDN
+
+1. Distribution
+2. Origin
+3. Behaviour
+4. Cache policy
+5. Invalidation
+
+Only static content is cached..
+mp3, mp4, css, js, jpeg, etc..
+
+https://roboshop-dev.daws92s.store
+R53 -> Frontend ALB -> HTTPS Listener with ACM -> Rules
+Rule -> roboshop-dev.daws92s.store  -> roboshop-dev-frontend target
+check instances are healthy
+
+we will get website
+
+https://roboshop-dev.daws92s.store/api/catalogue/categories
+
+frontend
+
+/api/catalogue -> catalogue.backend-alb-dev.daws92s.store
+
+backend ALB -> HTTP Listener -> Rule
+
+catalogue.backend-alb-dev.daws92s.store -> roboshop-dev-catalogue target group
+check instances are healthy
+
+https://roboshop-dev.daws92s.store/images/Ewooid.jpg
+https://roboshop-dev.daws92s.store/videos/*
+
+/images/* -> CDN
+/videos/* -> CDN
