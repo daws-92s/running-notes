@@ -80,3 +80,5 @@ https://roboshop-dev.daws92s.store/videos/*
 
 /images/* -> CDN
 /videos/* -> CDN
+
+for i in $(ls -dr */); do cd $i; terraform init; terraform destroy -auto-approve ;cd .. ; done 
