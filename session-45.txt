@@ -1,0 +1,59 @@
+ami-019562e84593e7f64
+OpenVPN Access Server Certified Image-3b5882c4-551b-43fa-acfe-7f5cdb896ff1
+
+ssh username openvpnas
+openvpn
+Abcd@1234
+
+943 443 webconsole
+1194 client to server
+22 
+
+terraform import
+terraform taint
+terraform target
+NACL
+
+NACL -> Network Access Control List
+
+SG -> it is stateless
+inbound -> if I allow port 22,
+outbound -> All Allow
+
+SG is attached to instance.
+VPC -> Subnet -> instance
+
+when we create VPC, NACL will be created automatically but all allow
+
+if we create custom NACL, by default it will deny
+
+Laptop connection open(source port) -> roboshop ALB(443)
+roboshop ALB -> Laptop
+
+a client port will be open, waiting for response when you hit URL
+it is called source port, source ip my laoptop IP.
+
+ALB -> Frontend
+
+port no 80
+
+Frontend -> ALB
+
+terraform taint
+terraform target
+
+taint == paint == pollute
+terraform target -> if we want to target specific resource for creation or destroy we can target the resource, but we need to understand the dependencies of the target resources
+
+terraform drift
+===============
+we created infra
+someone changed outside of terraform
+
+terraform plan
+difference between state file and actual infra
+someone changed outside of terraform
+terraform apply -> reverse the changes, restore infra
+
+
+
