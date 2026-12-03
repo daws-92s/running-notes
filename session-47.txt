@@ -1,0 +1,122 @@
+Legacy technology
+
+Frontend+Backend -> Servlets, JSP, JDBC, etc.
+roboshop -> frontend+backend -> we should develop in single programming language
+bare metal servers -> 30days
+booting time -> from the time we get the server to the application running inside it
+
+2010 -> Angular JS
+Frontend and backend are divided and connected through API
+Monolithic services
+Virtulisation
+Baremetal + Hypervisor (Host OS) + VM(Guest OS+RAM+CPU+HD)
+1 day -> we can create VM
+roboshop-frontend
+roboshop-backend
+
+2015/2016 containerisation
+catalogue cart user shipping payment ratings dispatch -> Modular VM
+1. each component can be developed in diff languages
+2. each component is loosely coupled with API
+
+for resource utilisation. we create containers inside VM. our application run inside container
+Bare Metal + VM + Containers(few resources are private, few resources are shared)
+
+1. less booting time with in sec
+2. dynamic resource utilisation
+3. less size
+4. more portability
+5. immutable
+6. scalable and reliable
+7. less privacy -> but we can address this
+
+1. Build the image
+2. Run the image(container)
+
+Image
+Container -> Running instance of image
+
+AMI -> OS + System packages + application run time + app code + app libraries + service files -> AMI
+
+Image = Bare min OS + Required packages + app code + libraries + required files -> 500Mb
+
+alpine -> 10Mb
+Embedded OS
+
+DOCKER_HOME -> /var/lib/docker
+
+sudo dnf -y install dnf-plugins-core
+sudo dnf config-manager --add-repo https://download.docker.com/linux/rhel/docker-ce.repo
+sudo dnf install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo systemctl enable --now docker
+
+usermod -aG docker ec2-user
+exit and login again
+
+docker ps -> running containers
+docker images -> show the list of images inside server
+docker pull image-name:<tag/version>
+docker create image-name:version
+docker ps -a -> all the containers including exited, created, stopped
+docker start containerid -> start the container
+
+docker run image-name:version
+docker run = pull + create + start -> runs in foreground
+
+one container is a process inside linux server
+it should run in foreground, but we need to take it into background
+we can't access systemctl inside containers
+
+docker run -d nginx -> detached mode
+docker run -d -p 80:80 nginx
+docker run -d -p 8080:80 nginx
+
+docker exec -it container-id bash/sh
+docker logs container-id
+docker inspect container-id
+docker run -d -p 8081:80 --name frontend nginx -> name the container
+docker rm -f `docker ps -a -q`
+
+Now we need to create our own images.
+Dockerfile -> instructions to create custome docker image
+
+FROM
+====
+FROM should be the first instruction in Dockerfile. It refers base OS
+
+docker build -t url/username/image-name:version . -> . represents current directory, it means it has Dockerfile in current directory
+
+docker.io -> docker hub default URL to build and push
+joindevops
+from
+
+docker build -t from:v1 . -> local image
+docker tag 
+docker push username/image-name:version
+docker login -u username
+
+RUN
+====
+RUN instruction is used to install packages, configure image, etc.
+
+We can have multiple run instructions inside Dockerfile
+
+CMD
+====
+CMD instruction is used to create container from the image
+systemctl start nginx -> /etc/systemd/system/nginx.service
+
+CMD instruction will not run at the time of image creation
+It runs at the time of starting container
+
+RUN vs CMD
+==========
+1. RUN instruction executes at the time of image buiding, CMD instruction executes at the time of starting container
+2. One Dockerfile can have multiple RUN instructions, but only one CMD. If we have multiple CMD instructions last instruction wins
+
+
+
+
+
+
+

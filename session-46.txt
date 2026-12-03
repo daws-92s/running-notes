@@ -1,0 +1,119 @@
+terraform import
+=================
+if the infra is created manually without terraform, we can import existing infra into terraform configuration through terraform import
+
+tf files -> infra
+infra -> tf files
+
+existing ec2 instance, we need to import into terraform
+
+state file -> terraform creates this file to keep track of what it had created
+
+Method-1
+===========
+1. write provider
+2. write empty block
+3. run terraform import command
+4. after successful import we get state file
+5. we should fetch values from state file and keep it in resource blocks as if terraform create the resource
+6. run terraform plan to understand anything is missing
+
+Method-2
+==========
+1. write provider
+2. write import block
+3. run terraform plan -generate-config-out=file-name.tf
+4. it will create ec2.tf resource definition
+5. we need to remove conflicting key/values, remove which are not required
+6. terraform apply, now state file will be created, it means import is successful
+7. comment the import block
+
+from now onwards it looks like terraform created the infra
+
+https://daws92s.store -> CDN/ALB
+
+https://daws92s-import.store -> new CDN/ALB test in internal environment
+
+NACL vs SG
+===========
+1. SG are attached to instance, NACL is attached to subnets
+2. SG rules are only for allow, NACL we can deny the traffic
+3. SG is stateful, NACL is stateless, we need to write inbound and outbound
+
+source and destination
+
+source: laptop-ip
+source port: 1024-65,535 0-1023(system ports)
+			latest: 49152–65535
+
+destination: ALB
+port: 443
+
+public-subnet-1a -> 10.0.1.0/24
+public-subnet-1b -> 10.0.2.0/24
+
+private-subnet-1a -> 10.0.11.0/24
+private-subnet-1b -> 10.0.12.0/24
+
+50 years back
+===================
+joint families
+
+5/6 families -> 12
+15 children
+20-40 members
+individual big house
+
+pros
+====
+complete private
+we have full control
+
+cons
+====
+heavy cost
+heavy maintainance
+time taking process
+
+small families ->
+1 family
+2 kids
+apartment flat
+
+pros
+====
+less time
+less maintainance
+less cost
+
+cons
+====
+less privacy
+we dont have control in design
+
+single
+1 person
+a single room in apartment
+
+pros
+====
+less time
+low cost
+
+cons
+====
+no privacy
+no control in design
+many rules
+
+size vs accommadation
+
+application vs infra
+
+legacy -> heavy size, bare metal
+mono lithic -> size decreased, VM
+Micro Services -> size even more decreased. Containers
+
+frontend -> user -> redis
+
+
