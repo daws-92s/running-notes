@@ -1,0 +1,81 @@
+EXPOSE
+=======
+EXPOSE instruction is used for documentation purpose to let the users know what ports this container is opening. it wil not open the ports just for information purpose.
+
+ENV
+====
+ENV instruction is used to provide environment for the container as key value pairs
+
+ENV key="value" \
+	key-1="value-1"
+	
+COPY
+====
+COPY instruction is used to copy the files from local to the image.
+
+ADD
+====
+ADD instruction is also used to copy the files from local to image. but it has 2 extra capabilities
+1. ADD can fetch content from internet directly
+2. It can untar the file automatically inside image
+
+ENTRYPOINT
+==========
+ENTRYPOINT is also used to start the container
+
+ping yahoo.com ping facebook.com
+
+CMD vs ENTRYPOINT
+==============
+1. CMD command can be overriden. 
+2. ENTRYPOINT cant be overriden, if we try to do it will go and append.
+3. CMD can be used as supplier of default arguments to ENTRYPOINT command.
+
+we can use CMD and ENTRYPOINT together for better results
+
+USER
+=====
+USER instruction is used to let the container know with which user it should run the container
+
+WORKDIR
+=======
+changind directory inside image will not work with cd instruction. we need to use WORKDIR 
+
+ARG
+======
+ARG instruction is used to set the variables at build time. you can't access arg values in the container.
+ARG can be the first instruction to supply variable to FROM instruction only, you cant access after FROM instruction
+
+ARG vs ENV
+==========
+ARG is used to supply variables at build time. ARG values cant be accessed in container
+ENV is used to supply variables to container.
+
+ONBUILD
+=========
+We can set few conditions to the users who are using our image using ONBUILD instruction
+ONBUILD instruction will be executed when someone try to use our image as their base OS
+
+
+1. take one base OS, install mongodb on top it, take care of all configs
+2. use official mongodb base OS
+
+1. install nodejs
+2. create roboshop user
+3. create /app directory
+4. download code
+5. install dependencies
+6. create systemctl service file
+7. run the service
+
+in docker container names are used for DNS purpose.
+172.17.0.1 -> gateway
+172.17.0.4 -> mongodb
+172.17.0.1
+172.17.0.5 -> catalogue
+
+you cant connect containers using their name as DNS if you are using default network. docker always recommends to create own network 
+
+172.18.0.1
+172.18.0.2
+172.18.0.3

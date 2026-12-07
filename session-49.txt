@@ -1,0 +1,52 @@
+1. build the image -> docker build
+2. run the image -> docker run
+
+FROM -> should be the first instruction in dockerfile, refers base OS
+RUN -> used to install or configure image
+CMD -> used to start the container
+ENTRYPOINT -> used to start the container, but we cant override. combine with CMD
+LABEL -> adds meta data
+EXPOSE -> documentation about opened ports by container
+ENV -> key value pairs for container
+COPY -> copy the files from local to image
+ADD -> same as copy but 2 extra capabilities. can download file from internet and untar the file directly
+ADD -> same as copy but 2 extra capabilities. can download file from internet and untar the file directly
+ARG -> used to send the args at build time, can be first instruction to supply version to base image
+WORKDIR -> set the directory in image and container
+USER -> set the user before running container
+ONBUILD -> creates conditions if someone uses our image
+
+docker build -t url/image-name:version .
+docker push url/image-name:version
+
+docker networks
+===============
+1. bridge -> default network type in docker. when we install docker creates virtual network interface by default. containers get IP from this. this is default. containers can communicate only through IP address but no through names. each time container restart we get diff IP. So docker recommends to create user defined bridge network where container_name is used as DNS. 
+
+2. host -> docker uses host network directly. there is no seperate network for docker. containers directly uses host ports and network
+
+3. overlay
+
+build
+run -> detach mode, name, network, ports expose, etc..
+
+
+docker compose
+===============
+it is useful to define several containers inside YAML file. instead of multiple commands for building, running, creation of networks, volumes, etc..
+
+declaravtive way of defining the container as services, we can mention dependency also here.. we can build all images at a time, run the containers and stop the containers, restart containers, etc.
+
+VM -> multiple python apps. venv creates isolated folder to manage dependencies for each python application
+
+docker containers are ephemeral, if we remove container we loose data.
+usually conatainers are useful for stateless applications. we need to create volumes if we want to containerise stateful applications. 
+
+1. un named volumes
+2. named volumes
+
+un-named volumes: we need to create directory and manage ourself
+named volumes: docker creates the directory and manages itself
+
+prefer named volumes
+
