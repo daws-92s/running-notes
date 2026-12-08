@@ -1,0 +1,42 @@
+docker run -d -v host-path:container-path image:version
+docker volume create nginx-data
+docker run -d -v nginx-data:/usr/share/nginx/html image:version
+
+Docker best practices
+====================
+1. user defined bridge network
+2. docker volumes
+3. keep environment at run time
+4. keep official minimal images
+5. use multi stage builds
+		multi stage builds contains multiple FROM insstructions in a single Dockerfile. Each FROM insstruction is considered as one stage. usually first stage will have heavy tools for development, cache, compilers, dev only dependencies, etc. we need only output to run the application. we dont need others. we can copy the required output to next stage. so that we can reduce size and improve security
+6. Dont run container with root access.
+	we should create normal user or system user and run the container with non root user.
+7. dont use version as latest. always pin specfic version
+8. layer caching. always reduce number of layers, if layers are more build time will be increased. keep frequently changing instructions at the bottom of dockerfile to use cache. combine multiple RUN, LABEL, ENV instructions into single
+9. use health checks -> we will implment in kubernetes
+10. no secrets in docker -> we will implment this in kubernetes
+11. scan the images for vulnerabilities
+12. use read-only when required with configs
+13. limit the resources
+14. use .dockerignore ignore the files and folders which are not required for docker
+
+
+docker reuses cached layers if nothing changes. each instruction is a layer.
+
+FROM node:24.23.0 -> one layer
+docker creates a intermediate container, copies instruction-2 here
+
+docker architecture
+===================
+what are the components available? what are the responsibilities
+traffic in/out
+
+docker client -> docker cli
+docker daemon -> docker service running
+docker registry -> remote repo
+docker local registry -> local repo
+images and containers
+
+docker run nginx
+docker daemon checks image exists in local or not, if not exist it will pull from remote repo, store it in local registry and respond to client
