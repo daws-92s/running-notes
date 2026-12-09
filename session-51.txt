@@ -1,0 +1,117 @@
+JDK -> for development
+JRE -> Java runtime environment
+
+.jar file
+
+Docker disadvantages
+==============
+1. single host, what if this host is crashed
+2. if we take multiple hosts, we need some orchestrator
+3. no secrets management
+4. autoscaling not availalbe
+5. we need to setup network between multiple hosts. poor network management
+6. volumes are not safe
+7. no load balancing solution
+
+Docker swarm -> native docker orchestrator solution
+
+kubernetes
+===========
+1. it is basically from google, now maintained by CNCF.
+2. it has very big eco system. helm, argocd, service mesh, etc.
+3. secrets management
+4. we have load balancing
+5. we have networking solution
+6. Hosts are reliable.
+7. different kind of deployments like blue green, rolling update, canary, etc.
+8. autoscaling is availalbe
+9. self healing. if pod is crashed k8 will attempt restart, if node is crashed kubernetes move the pod/container to another host.
+
+1. Use docker for building the images
+2. Run the images in kubernetes
+
+Workstation
+===========
+Docker
+kubectl
+eksctl
+aws configure
+
+growpart /dev/nvme0n1 4
+lvextend -r -L +30G /dev/mapper/RootVG-varVol
+xfs_growfs /var
+
+# Manual Way to extend
+# growpart /dev/nvme0n1 4
+# lvextend -r -L +30G /dev/mapper/RootVG-varVol
+# xfs_growfs /var
+
+dnf -y install dnf-plugins-core
+dnf config-manager --add-repo https://download.docker.com/linux/rhel/docker-ce.repo
+dnf install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin -y
+
+systemctl start docker
+systemctl enable docker
+usermod -aG docker ec2-user
+
+
+eksctl
+=======
+ARCH=$(uname -m | sed 's/x86_64/amd64/' | sed 's/aarch64/arm64/')
+PLATFORM=$(uname -s)_$ARCH
+
+curl -sLO "https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_$PLATFORM.tar.gz"
+
+
+tar -xzf eksctl_$PLATFORM.tar.gz -C /tmp && rm eksctl_$PLATFORM.tar.gz
+
+sudo install -m 0755 /tmp/eksctl /usr/local/bin && rm /tmp/eksctl
+
+kubectl
+========
+curl -O https://s3.us-west-2.amazonaws.com/amazon-eks/1.36.2/2026-07-05/bin/linux/amd64/kubectl
+
+chmod +x ./kubectl
+mv kubectl /usr/local/bin/kubectl
+
+aws configure -> run with normal user
+
+t3.medium -> minimum instance for EKS node
+
+On-demand instances -> pay per min pricing
+SPOT instances
+
+100GB RAM
+50 CPU
+
+20GB RAM
+10 CPU
+
+spot instances -> 70-80% discount
+AWS gives us 2min notice and take back the instance
+
+eksctl create cluster --config-file=eksctl.yaml
+15min
+
+kubectl get nodes -> how many nodes are there in cluster
+
+everything in kubernetes is called as object or resource
+resources in kubernetes are grouped and versioned for maintaince
+
+Namespace
+==========
+namespace is a project space isolated in kubernetes where we can create our project resources
+
+K8S -> PaaS
+
+kubernetes will have a default namespace called default
+
+apiVersion: group/version
+kind: Namespace
+metadata:
+	name:
+spec:
+
+kubectl apply -f file-name.yaml
+
+eksctl delete cluster --config-file=eksctl.yaml
