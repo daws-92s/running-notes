@@ -1,0 +1,89 @@
+aws eks update-kubeconfig --region us-east-1 --name roboshop-dev
+kubectl get nodes
+kubectl get namespace
+
+aws eks update-kubeconfig --region us-east-1 --name roboshop-dev
+
+pod
+===
+pod is the smalles deployable unit in kubernetes. a pod can have one or multiple containers. containers in same pod share same network space and storage.
+
+apiVersion: v1
+kind: Pod
+metadata:
+	name: nginx
+spec:
+	containers:
+	- name:
+	  image: 
+	  
+multi containers are useful for sidecars, to push logs to external log storage, as proxy containers, etc.
+
+labels
+======
+labels are used as selectors to select other resources in k8s. it adds metadata to the resources
+
+key value pairs
+
+annotations
+=======
+annotations also adds metadata to the pods, but annotations are use to select external resources outside of k8 cluster. we can have info what is the jenkins_url, 
+
+annotations can have special charecters, 
+
+resources
+=======
+pods can dyanmically utilise resources, but if something wrong pod can occupy the entire node resources. we need to limit the pod resources.
+
+soft limits, hard limits
+
+requests:
+	cpu: "50m"
+	memory: "68Mi"
+limits:
+	cpu: "50"
+	memory: "128Mi"
+	
+config-map
+==========
+it contains key-value pairs basically configuration. files also we can add configuration
+
+nginx.conf -> entire nginx.conf
+
+configuration
+1. not confidential -> configmap
+2. confidential -> secret (base64 encoded)
+
+1. encoded
+2. encryption
+
+siva -> asaiavaa
+fgdf743458 -> encryption
+
+
+Services
+===========
+if a pod wants to communicate with other pod, since pod is ephemeral we cant use IP address. we can use service
+
+1. pod to pod communication
+2. load balancing
+
+if you want pod to pod communication, you must attach pod to service.
+
+1. clusterIP -> default with in the namespace
+2. nodePort -> if we want external to access our application
+3. LoadBalancer
+
+http://18.206.92.38:30007 -> cluster IP service -> Pod
+
+LoadBalancer
+============
+ClassicLB -> NodePort -> Cluster IP -> Pod
+
+ReplicaSet
+=========
+This will create desired number of replicas we want
+
+frontend-469fp => rs-name-<random 5 digits>
+
+
