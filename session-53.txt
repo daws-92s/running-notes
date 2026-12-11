@@ -1,0 +1,29 @@
+aws eks update-kubeconfig --region us-east-1 --name roboshop-dev
+kubectl get nodes
+Sets
+=====
+ReplicaSet -> makes sure always desired number of replicas running all the time
+Deployment
+DameonSet
+StatefulSet
+
+Deployment
+==========
+1. stop the server
+2. remove old code -> removing old image
+3. download new code -> asking for new image
+4. restart the server
+
+nginx-5755c69f54-87zpl
+
+it will create new replica set
+it will create new pods under replicaset
+
+1 new pod will come under new replicaset
+1 old pod will be terminated under old replicaset
+
+2nd new pod will come under new replicaset
+2nd old pod will be terminated from old replicaset
+
+3rd new pod will come under new replicaset
+3rd old pod will be terminated from old replicaset
