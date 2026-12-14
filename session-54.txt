@@ -1,0 +1,70 @@
+health checks
+=============
+startup probe -> is the container completed with startup, booting. this runs only for 1 time, at the time of starting
+
+readiness probe -> is the container ready to take traffic? k8s continously check this whether pod/containers are ready to accept traffic? in cases like if the app is dependent on other services or loading huge data before accepting traffic. it removes from service endpoint.
+
+liveness probe -> if the app is running from long time, k8s checks usually application is live or not means good or not? if not live it will restart the application
+
+nginx config also can be created as configmap
+
+nginx.conf |
+	<entire-configuration>
+/etc/nginx/nginx.conf
+
+volume -> add the file as volume to the pod
+volumeMount -> mount to the container
+
+# Clone the repository
+sudo git clone https://github.com/ahmetb/kubectx /opt/kubectx
+
+# Create symlinks so kubens and kubectx are available globally
+sudo ln -s /opt/kubectx/kubens /usr/local/bin/kubens
+sudo ln -s /opt/kubectx/kubectx /usr/local/bin/kubectx
+
+Volumes
+========
+Containers, pods and nodes are ephemeral. keeping storage inside EKS cluster is heavu risk. we keep the storage outside of the cluster.
+
+EBS vs EFS vs S3
+=============
+
+EBS vs EFS
+===========
+1. Elastic block storage. It is like HD.
+2. data is stored as blocks. each block is 4kb size. filesystems are responsible to CRUD on the blocks.
+	1. format disk
+	2. create filesystems
+	3. mount the disk to instance
+3. EBS is like HD. if the instance is in us-east-1a AZ EBS also should be in the same AZ.
+4. We can mount EBS to only one instance at a time.
+
+1. EFS is elastic file sharing.
+2. Filesystem is already decided, we dont have any freedom to choose filesystem. NFS is the filesystem, Network file sharing protocol.
+3. EFS can be mounted to multiple instances at a time
+
+EBS is faster than EFS
+EBS will have OS and DB data. EFS can have other files like pdf, images, etc...
+
+S3 -> simple storage service
+
+Object storage. It operates through HTTPS protocol. everything is called object. we are not worrying about filesystem here..
+apps like streaming platforms store videos, images in S3..AWS uses S3 internally as well database backups, disk backups, etc will be stored in S3.
+
+1. ephemeral volumes
+2. eternal volumes
+
+every running application inside pod is creating logs. /var/log/nginx/access.log. when pod is deleted this file also gets deleted.
+
+1. emptyDir -> created whenever pod creates, deleted when pod is deleted.
+2. hostPath -> hostPath is generally not recommended, because pod gets access to the host directly, but in few cases like daemonset where we need to ship logs files to outside storage, we provide hostPath access read-only.
+
+DameonSet
+==========
+If we run deamonset, k8s will make sure a pod replica runs in each and every node. we use deamonset majorly for logs collection.
+
+Permanent storage -> EBS and EFS
+
+static provisioning
+dynamic provisioning
+PV, PVC, Storage Class, StatefulSet
