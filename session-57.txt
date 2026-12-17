@@ -1,0 +1,130 @@
+selectors
+=========
+scheduler decides which node the pod should run. we should use selectors to let scheduler know where we want to run the pods
+
+1. nodeSelector
+2. taints and tolerations
+3. nodeAffinity
+4. podAffinity
+
+alpha.eksctl.io/cluster-name=roboshop-dev,
+alpha.eksctl.io/nodegroup-name=roboshop-dev,
+beta.kubernetes.io/arch=amd64,
+beta.kubernetes.io/instance-type=c5a.large,
+beta.kubernetes.io/os=linux,
+eks.amazonaws.com/capacityType=SPOT,
+eks.amazonaws.com/nodegroup-image=ami-04b2bbe75a1db2bdc,
+eks.amazonaws.com/nodegroup=roboshop-dev,
+eks.amazonaws.com/sourceLaunchTemplateId=lt-049bae56c6bdfb217,
+eks.amazonaws.com/sourceLaunchTemplateVersion=1,
+failure-domain.beta.kubernetes.io/region=us-east-1,
+failure-domain.beta.kubernetes.io/zone=us-east-1b,
+k8s.io/cloud-provider-aws=8bb250398402c1e52ca3dc196187e5cb,
+kubernetes.io/arch=amd64,
+kubernetes.io/hostname=ip-192-168-8-234.ec2.internal,
+kubernetes.io/os=linux,
+node.kubernetes.io/instance-type=c5a.large,
+topology.k8s.aws/zone-id=use1-az2,
+topology.kubernetes.io/region=us-east-1,
+topology.kubernetes.io/zone=us-east-1b
+
+1a, 1b
+
+EBS volume is in 1a
+
+1. project has their own nodes
+2. specific hardware, few nodes are allocated for GPU workloads
+3. DB accepts connections from specific IP address
+
+kubectl label nodes ip-192-168-58-64.ec2.internal project=roboshop
+kubectl label nodes ip-192-168-8-234.ec2.internal project=expense
+
+if nodeSelector does not match pod will go to pending status
+
+taints and tolerations
+======================
+1. if I mark few nodes to schedule only backend pods. becasue DB accepts connections from these nodes only
+
+we should not schedule other pods. we apply taint to that nodes. 
+
+taint -> dont schedule any pods here, until they tolerate
+
+a cabin is marked as VIP. normal pass holders are not allowed
+
+if a node is tainted, normal pods are not allowed, only a pod with toleration is allowed.
+
+NoSchedule -> if a node is marked as taint now. pods running already here will stay.
+NoExecute -> existing pods are evicted
+
+ip-192-168-58-64.ec2.internal
+gpu
+
+kubectl taint nodes ip-192-168-58-64.ec2.internal gpu=true:NoExecute
+kubectl taint nodes ip-192-168-58-64.ec2.internal gpu=true:NoExecute-
+
+2 nodes, 1 node is tainted
+toleration does not gaurentee pod will be scheduled on the tainted node. you should add nodeSelector as well.
+
+1. you just gave nodeSelector
+2. you show the toleration
+then your pod will be scheduled on tainted node for sure
+
+ip-192-168-58-64.ec2.internal
+
+kubectl label nodes ip-192-168-58-64.ec2.internal workloads=gpu
+
+nodeAffinity
+============
+requiredDuringSchedulingIgnoredDuringExecution -> hard rule. if it does not match pod will be pending
+preferredDuringSchedulingIgnoredDuringExecution -> soft rule. if it does not match pod will be scheduled onto another node
+
+nodeSelector does not have any operators. it should match all the labels we provide. but nodeAffinity can have multiple operators In, NotIn, Exists, Gt, Lt
+
+if we use both required and preferred
+
+1. query the nodes with required, if it gets multiple nodes
+2. match the nodes with preference. node with heavy weight is the winner
+
+ip-192-168-58-64.ec2.internal project = roboshop, it is in 1a
+ip-192-168-0-94.ec2.internal project = roboshop it is in 1b
+
+kubectl label nodes ip-192-168-0-94.ec2.internal project=roboshop
+kubectl label nodes ip-192-168-0-94.ec2.internal gpu=true
+
+project=roboshop
+================
+ip-192-168-0-94.ec2.internal
+ip-192-168-58-64.ec2.internal
+
+ip-192-168-0-94.ec2.internal -> gpu=true
+
+pod affinity
+=============
+there is pod-1, if pod-2 wants to go where pod-1 is there -> podAffinity
+there is pod-3, if pod-4 does wants to go where pod-3 is there -> podAntiAffinity
+
+traffic should go from pod-2, go out of the node, enters into another node, and enter into pod-1
+
+if pod-2 and pod-1 are in same node, only 1 hop
+
+anti affinity
+=============
+3 nodes
+
+3 replicas
+frontend -> 3 replicas
+backend -> 3 replicas
+
+frontend + backend -> node-1
+frontend + backend -> node-2
+frontend + backend -> node-3
+
+app + cache
+
+
+us-east-1a
+us-east-1b
+
+3 nodes
+us-east-1a - 2 
+us-east-1b - 1
