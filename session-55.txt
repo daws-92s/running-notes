@@ -1,0 +1,110 @@
+startupProbe -> only once at the time of pod starting, useful for applications take long time to start
+readinessProbe -> continous check, if fails pod will be removed from service endpoint
+livenessProbe -> continous check, helps k8 to restart container if this fails
+
+nginx config as volume
+secret also can be as volume
+
+we need to attach volume to pod, mount to container
+
+ephemeral volumes
+- emptyDir -> creates at the time of pod creation, deletes if the pod gets deleted. if we want to share volume between multiple containers in the pod
+- hostPath -> if pod is rescheduled to another node, or node crash we loose data. in situations like if we want host info like logs we can use daemonset that reads the hostpath logs and send them to log storage. use readonly
+
+
+EBS vs EFS vs S3
+
+1. Static provisioning
+2. Dynamic provisioning
+
+storage admin
+=============
+1. daily backup
+2. restores
+3. disaster recovery
+4. archieval
+5. data replication
+6. securing the data
+
+raise a ticket, project code, app code.
+20GB
+us-east-1a
+gp3
+we will get approval from our team lead
+storage team lead and manager
+
+disk is created by storage team. volume-id
+
+as K8 admin we dont know storage. k8 created some wrapers around storage technology.
+PV, PVC, Storage class
+
+Son/Daughter -> Mother -> Father -> Wallet
+Pod				PVC			PV		Disk
+
+Son/Daughter -> Mother -> UPI Wallets
+
+StorageClass creates disk and equivalant PV
+
+PV -> Physical representation of the disk
+
+Reclaim Policy
+Access Modes
+
+EBS static provisioning
+====================
+1f and 1b
+vol-091abe7fc11f02de2
+
+create PV for this volume.
+
+1. Install EBS drivers
+2. Give permission for EC2 instances to attach, write, read EBS volumes, etc..
+EBSCSIDriverPolicy
+
+kubectl apply -k "github.com/kubernetes-sigs/aws-ebs-csi-driver/deploy/kubernetes/overlays/stable/?ref=release-1.70"
+
+1. namespace level
+2. cluster level
+
+EKS adminstrator -> they have full cluster access
+App team -> only access to namespace
+
+ReadWriteOnce -> only one instance at a time. multiple pods can mount this volume in a singel node
+ReadOnlyMany -> can mount to servers in read only mode
+ReadWriteMany -> Many servers can write and read at a time
+ReadWriteOncePod -> Only one pod in a node can read and write
+
+Reclaim Policy
+===========
+Retain -> data will be persisted
+Delete -> Data will be deleted, disk also will be deleted
+Recycle -> Data will be deleted, disk will be there
+
+topology.kubernetes.io/zone=us-east-1f
+
+EBS dynamic provisioning
+=======================
+1. Add IAM Permission to role EBSCSIDriverPolicy
+2. Install EBS CSI drivers
+
+We will have storageclass object. it can go and create the volume for us
+
+EFS
+===
+1. Add IAM Policy to IAM Role
+2. Install EFS CSI drivers
+
+kubectl kustomize \
+    "github.com/kubernetes-sigs/aws-efs-csi-driver/deploy/kubernetes/overlays/stable/?ref=release-3.6" > public-ecr-driver.yaml
+	
+EFS Static
+=========
+fs-0c7652fb364e86dc8
+1. add EFS IAM policy
+2. Install drivers
+3. add 2049 inbound rule in EFS SG
+
+create one efs file system for one project
+
+Deployment is for stateless applications
+StatefulSet is for stateful applications

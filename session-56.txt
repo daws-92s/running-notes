@@ -1,0 +1,47 @@
+PV -> Physcial representation of volume, cluster level resource
+PVC -> Claim from specific namespace
+SC -> creates volume and PV automatically in dynamic provisioning
+
+1. Add IAM Permission to the Role
+2. Install the drivers
+kubectl apply -k "github.com/kubernetes-sigs/aws-ebs-csi-driver/deploy/kubernetes/overlays/stable/?ref=release-1.70"
+3. Create storage class, PVC. -> Dynamic provisioning
+4. Create Disk, if EBS make sure in same AZ as in node. Create PV, PVC, Pod -> Static provisioning
+
+if a NODE-A gets write request, it should lock it so that other nodes will not write/read at the same, then there is no point of cluster. NODE-B cant wait NODE-A completion. So database clusters generally have their own storage, if there any updates in NODE-A storage, then it will async the changes to other nodes in the cluster.
+
+Deployment in K8s will have shared storage for all the replicas. Deployment is designed for stateless applications like frontend and backend.
+
+StatefulSet is designed for stateful applications
+
+Deployment vs StatefulSet
+=========================
+1. StatefulSet must need PV, PVC for volume, every replica creates its own storage.
+2. StatefulSet needs Headless service. because one pod can identify other pod IP addresses in the cluster to send the changes.
+3. StatefulSet pod name follows a pattern, statefulset-0, -1, -2, etc. if there is pod restart k8s will create new pod it should go and attach to the same storage. here pod name is used as identity to find the PVC. because PVC name is PVC-name-pod-name
+4. deployment create replicas randomly. statefulset creates pods in orderly manner -0, -1, -2, etc. while deleting it follows reverse order.
+5. deployment creates replicaset, statefulset does not create replicaset.
+ 
+Suppose a pod got write request in DB cluster, its responsibility to send this update other peers in the cluster. so it needs other peers IP address, service has the pod IP address, but if we get hit SVC it sends its own IP because it has clusterIP. somehow one pod needs other pod IP addresses. So they created a service called headless service, i.e a service with clusterIP none.
+
+deployment-name-5digitrandom-5digitrandom
+
+vertical scaling vs horizontal scaling
+======================================
+1. VS -> with in the same server you increase resources like RAM, CPU. downtime is there
+2. HS -> you create multiple other servers. no downtime
+
+K8S has horizontalPodAutoScaler
+if avg CPU utilisation is more than 75, we can create other replicas
+
+1-pod -> CPU % -> 80
+2-pod -> 90
+3-pod -> 10
+
+1. you should have mentioned resource requests and limits. 100m, it is using 20m
+2. metrics server should be installed in the k8 cluster
+3. make sure you implement all the probes, so that service will not traffic before pod gets started/ready
+
+curl -sS https://webinstall.dev/k9s | bash
+
+kubectl run -i --tty load-generator --rm --image=busybox:1.28 --restart=Never -n roboshop -- /bin/sh -c "while sleep 0.01; do wget -q -O- http://catalogue:8080/health; done"
