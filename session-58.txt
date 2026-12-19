@@ -1,0 +1,99 @@
+Helm Charts
+============
+1. Build the image
+2. Run the image
+
+1. package manager for kubernetes -> installing open source application into k8s cluster
+2. templatise manifest files -> customised applications we can manage them helm charts
+
+terraform
+==========
+locals.tf
+variables.tf -> mandatory/optional
+
+terraform.tfvars
+
+Chart.yaml -> 
+
+semantic version
+
+x.y.z
+x -> major version
+y -> minor version
+z -> patch version
+
+3.22.2
+3.22.0
+3.22.1
+3.22.2
+
+4.0.0
+
+templates/
+	deployment.yaml
+	service.yaml
+	statefulset.yaml
+Chart.yaml
+values.yaml
+values-dev.yaml
+values-prod.yaml
+
+helm install <chart-name> . -> first time
+helm upgrade <chart-name> . -> further upgrades
+
+helm upgrade --install <chart-name> .
+helm list -> list of all the charts
+helm history
+
+select env
+	dev
+	uat
+	prod
+aws eks update-kubeconfig --region us-east-1 --name roboshop-$env
+helm upgrade --install nginx -f values-$env.yaml
+
+1. Add EBSCSIDriver Policy to IAM role
+2. install drivers
+
+helm repo add aws-ebs-csi-driver https://kubernetes-sigs.github.io/aws-ebs-csi-driver
+helm repo update
+
+helm upgrade --install aws-ebs-csi-driver \
+    --namespace kube-system \
+    aws-ebs-csi-driver/aws-ebs-csi-driver
+
+docker build -> I will get new version
+
+helm upgrade --install mongodb --set deployment.imageVersion -f values-$prod "new.version"
+
+RBAC
+====
+Nouns -> EC2, R53, VPC, etc.
+Verbs -> createEC2, deleteEC2
+
+User, Group, Role(trainee, junior, senior, tl, team manager), Policy
+Pods, Deployments, StatefulSet, ConfigMaps, etc..
+create, get, watch, delete, update, etc.
+
+User
+Group -> roboshop-trainee, roboshop-junior, roboshop-senior, roboshop-tl
+Which namespace
+Which objects
+What actions you can perform
+
+add ramesh to roboshop-trainee
+
+create a role for roboshop-trainee
+
+rolebinding
+- roboshop-trainee
+- roboshop-trainee
+
+K8s Role -> name, what are the permissions you are giving
+
+RoleBinding
+- Group:
+	roboshop-trainee
+- Role:
+	roboshop-trainee
+	
