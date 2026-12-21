@@ -1,0 +1,110 @@
+Nouns -> Resources -> Pod, Deployment, etc
+Verbs -> Actions on resources -> Get, watch, list, apply, update, delete, etc.
+
+which API group, which resources and what are the actions
+
+User, Group, Role, Permissions
+
+Role -> Role name, permissions
+
+trainee, what are the permissions
+junior
+senior
+tl
+admin
+
+I can attach this role to any user or group, then they get the access
+
+Authentication, Authorisation
+
+AWS IAM -> Authentication
+AWS EKS -> Authorisation
+
+Role -> What is the role name, what are the permissions -> for namespace specific
+RoleBinding -> Which user/group, which role 
+
+ClusterRole -> Across the namespaces and cluster resources
+ClusterRoleBinding
+
+K8s does not have any User, group resources. Kind: User, Kind: Group because here K8s is performing authorisation not authentication
+
+We need to integrate with AWS IAM. Earlier we have something called aws-auth configmap in kube-system namespace.
+
+
+apiVersion: v1
+data:
+  mapRoles: |
+    - rolearn: arn:aws:iam::160885265516:role/eksctl-roboshop-dev-nodegroup-robo-NodeInstanceRole-ZcnAmDD4gkpk
+      groups:
+      - system:bootstrappers
+      - system:nodes
+      username: system:node:{{EC2PrivateDNSName}}
+kind: ConfigMap
+metadata:
+  creationTimestamp: "2026-12-21T02:07:18Z"
+  name: aws-auth
+  namespace: kube-system
+  resourceVersion: "1258"
+  uid: da59995d-6065-44d7-9249-2e09f4f1fdcb
+  
+Ramesh should have access to list the cluster
+
+Ramesh authenticated to AWS IAM
+Ramesh has access to describe cluster
+So Ramesh run the command
+aws eks update-kubeconfig --region us-east-1 --name roboshop-dev
+
+when he execute kubectl get pods
+request reach k8 api-server
+
+trainee
+junior
+senior
+tl
+
+We will create one IAM role called roboshop-junior
+this role will have eks cluster describe access
+
+create iam group roboshop-junior
+this group can assume this role
+
+eksctl create accessentry -f 07-ae.yaml
+
+[profile eks-junior]
+role_arn = arn:aws:iam::160885265516:role/roboshop-junior
+source_profile = default
+region = us-east-1
+
+
+Suresh is in eks-junior IAM group
+This group can assume IAM role eks-junior -> IAM Policy
+
+eks-junior IAM role will have eks cluster describe policy
+
+eks-senior
+===========
+1. create IAM role eks-senior
+2. This role should have access to EKS Describe cluster
+3. create IAM group eks-senior
+4. this group will have access to assume eks-senior role
+
+5. raheem joined the team as senior
+6. create raheem user and add him to eks-senior
+
+first he will run
+1. aws configure
+2. he will add his profile in aws configmap
+
+[profile eks-raheem]
+role_arn = arn:aws:iam::160885265516:role/roboshop-junior
+source_profile = raheem
+region = us-east-1
+
+aws eks update-kubeconfig --region us-east-1 --name roboshop-dev --profile eks-raheem
+
+USER
+=====
+username -> kanth
+group -> admins
+
+
