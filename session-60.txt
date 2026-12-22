@@ -1,0 +1,132 @@
+Role
+RoleBinding
+ClusterRole
+ClusterRoleBinding
+
+User/Group
+
+IAM user ramesh should have EKSDescribeCluster permission to roboshop-dev
+
+arn:aws:iam::160885265516:user/ramesh
+
+aws-auth
+
+access entry
+
+IAM user -> IAM group
+roboshop-trainee
+
+EKS cant accepts IAM groups, they accept only users and IAM roles
+
+1. create roboshop-eks-trainee role
+2. make sure this role has EKS describe access
+3. create roboshop-eks-trainee IAM group
+4. make sure this group has STS:AssumeRole to above role
+5. Add user ramesh to the group
+
+[profile roboshop-trainee]
+role_arn = arn:aws:iam::160885265516:role/roboshop-eks-trainee
+source_profile = ramesh
+region = us-east-1
+
+suresh
+
+
+there is a pod running, it needs to get AWS secrets manager secret?
+pod runs with an identity called service account.
+
+when we create namespace, kuberenetes create default service account with name default
+
+OIDC -> OpenID connect
+eksctl utils associate-iam-oidc-provider --cluster roboshop-dev --approve
+
+eksctl create iamserviceaccount \
+  --cluster roboshop-dev \
+  --name roboshop-mysql-secret-reader \
+  --namespace roboshop \
+  --role-name roboshop-mysql-secret-reader \
+  --attach-policy-arn arn:aws:iam::160885265516:policy/roboshop-mysql-secret-reader \
+  --approve
+
+
+aws secretsmanager get-secret-value --secret-id roboshop/dev/mysql_root_password
+
+Ingress Controller
+==================
+service: LoadBalancer
+classic loadbalancer -> outdated
+
+ALB -> application loadbalancer
+
+roboshop.daws92s.store
+expense.daws92s.store
+
+we can create one LB for one project.
+
+app1.daws92s.store -> forward the traffic to APP-1
+app2.daws92s.store -> forward the traffic to APP-2
+
+ALB -> Listener(HTTP/HTTPS) -> Rules -> TargetGroups -> Targets(Instances)
+ALB -> Listener(HTTP/HTTPS) -> Rules -> TargetGroups -> Targets(Pods)
+
+if I run the pod, if I want to expose to outside internet it should create LB, Listener, Rule, TargetGroup
+
+then it adds the pods in the target group
+
+EKS Cluster -> EKS control plane, worker nodes
+
+pod -> PVC -> storage class -> EBS CSI Drivers -> DIsk
+
+EBS CSI Drivers -> EBS API
+
+We need drivers
+
+aws-loadbalancer-controller
+
+https://kubernetes-sigs.github.io/aws-load-balancer-controller/latest/
+
+eksctl utils associate-iam-oidc-provider \
+    --region us-east-1 \
+    --cluster roboshop-dev \
+    --approve
+	
+curl -o iam-policy.json https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/v3.8.0/docs/install/iam_policy.json
+
+eksctl create iamserviceaccount \
+--cluster=roboshop-dev \
+--namespace=kube-system \
+--name=aws-load-balancer-controller \
+--attach-policy-arn=arn:aws:iam::160885265516:policy/AWSLoadBalancerControllerIAMPolicy \
+--override-existing-serviceaccounts \
+--region us-east-1 \
+--approve
+
+helm repo add eks https://aws.github.io/eks-charts
+
+helm install aws-load-balancer-controller eks/aws-load-balancer-controller -n kube-system --set clusterName=roboshop-dev --set serviceAccount.create=false --set serviceAccount.name=aws-load-balancer-controller
+
+aws-load-balancer-controller == ingress-controller
+
+Ingress resource -> ingress-controller
+
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ingress-wildcard-host
+spec:
+  rules:
+  - host: "foo.bar.com"
+    http:
+      paths:
+      - pathType: Prefix
+        path: "/bar"
+        backend:
+          service:
+            name: service1
+            port:
+              number: 80
+			  
+foo.bar.com
+
+ALB -> HTTP -> Rule(foo.bar.com) -> TG() -> service1 pods
