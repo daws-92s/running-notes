@@ -1,0 +1,152 @@
+Ingress
+=========
+Ingress controller(deprecated)
+AWS Ingress controller
+AWS LoadBalancer controller -> drivers(pods running) in EKS that creates ALB, Listener, Rule, Target group
+
+we are going to install 2 apps to outside internet
+
+app1.daws92s.store -> app1
+app2.daws92s.store -> app2
+
+ALB
+
+ALB -> HTTPS listener -> 
+1. app1.daws92s.store -> app1 target group -> app1 pods
+2. app2.daws92s.store -> app2 target group -> app2 pods
+
+1. OIDC provider
+eksctl utils associate-iam-oidc-provider \
+    --region us-east-1 \
+    --cluster roboshop-dev \
+    --approve
+2. IAM Policy
+curl -o iam-policy.json https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/v3.8.0/docs/install/iam_policy.json
+
+3. create policy
+aws iam create-policy \
+    --policy-name AWSLoadBalancerControllerIAMPolicy \
+    --policy-document file://iam-policy.json
+	
+4. create service account
+eksctl create iamserviceaccount \
+--cluster=roboshop-dev \
+--namespace=kube-system \
+--name=aws-load-balancer-controller \
+--attach-policy-arn=arn:aws:iam::160885265516:policy/AWSLoadBalancerControllerIAMPolicy \
+--override-existing-serviceaccounts \
+--region us-east-1 \
+--approve
+
+5. Add EKS charts
+helm repo add eks https://aws.github.io/eks-charts
+
+6. Install charts
+helm install aws-load-balancer-controller eks/aws-load-balancer-controller -n kube-system --set clusterName=roboshop-dev --set serviceAccount.create=false --set serviceAccount.name=aws-load-balancer-controller
+
+aws-load-balancer-controller -> this is a pod which has some go lang program inside running. it has service account that has access to create AWS resources. It has go lang SDK installed.
+
+now this program is wathcing one of the object called ingress, its responsibility is to match the desired state. it opens the ingress object, get the values and create the AWS services required -> ALB, Listener, Rule, TargetGroup, adding pods to target groups
+
+
+app1
+app2
+
+there is some resource called ingress
+
+ingress -> ingress controller(AWS LoadBalancer Controller)
+
+ingress exposes application to outside world through HTTP/HTTPS, it contacts AWS load-balancer-controller earlier ingress controller to create the resources like ALB, Listener, Rules and target group and attaching pods to target groups
+
+ingress -> not deprecated but freezed, no new features.
+Gateway
+
+1. we cant validate annotations, a simple mistake can silently go wrong
+2. ingress is frozen
+3. Ingress is a multiple roles like admin and developer. we cant seperate admin and developer roles
+
+Gateway resource is the new one...
+
+CRD and operators
+=================
+kind: Pod
+kind: Service
+
+built in objects, when I push pod.yaml or deployment.yaml someone in EKS watching them and creating them(controllers)
+
+Kubernetes stores these definitions into something called etcd(k8s storage)
+
+CRD -> Custome resource definitions with own kind and own format. we can define the fields, types, which is required, which is optional, default values.
+
+student registration form -> template should be filled by students when they are joining the school -> CRD
+ramesh registration form -> ramesh object
+suresh registration form -> suresh object
+
+when students submits the form someone should act on it. like an admin
+he checks the form, checks the validity of the values and do some action... entering into register/system, giving him admission ID, etc.
+
+Pod -> definition
+app1 -> one of the pod object
+app2 -> one of the pod object
+
+CR -> A CR is one object of that kind.
+Student -> CRD
+ravi -> CR
+
+without operators CRD nothing will happen. Opertors are continously watching CR and match their state. Opertor is a program running as a pod watches CR and do some action.
+
+aws-load-balancer-controller -> operator watching ingress resource and act on it.
+
+I have EKS cluster running(shared), I need to create a namespace for practice to everyone.
+
+1. namespace
+2. resource quotas -> put limits on the namespace. how many number of pods, how much CPU, memory you can use in total, how many service: loadbalancers you can create, PVC, secrets, configmaps, etc.
+
+It will one namespace occupying entire cluster resources. if quota is in place every pod should define resource requests and limits, if they dont define you will get error.
+
+3. limit ranges -> it will prevent one pod/container occupy entire namespace resources. limit ranges define default requests/limits, min and max
+4. RBAC
+
+I will create student CRD
+
+kind: Student
+apiVersion: v1
+metadata:
+	name: ramesh
+spec:
+	batch: daws-92s
+	
+1. namespace
+2. resource quota
+3. limit ranges
+3. RBAC
+
+I can create one operator/controller that continously watches student CR and act on it.
+
+kubectl get students
+10 students
+
+1. namespace
+2. resource quota
+3. limit ranges
+3. RBAC
+
+operator can be any program like shell script, go lang, python script, etc..
+
+
+CRD
+Write Operator -> SA, CR, CRB, Deployment
+
+EKS admin
+=========
+we were creating manually namespace, quotas, rbac, pv, etc..
+
+I implemented CRD, Operator. I wrote operator as shell script. now they just submit a CR everything will be created automatically
+
+they raise jira/service now
+project-code
+project name, description
+
+daws92s.store/app1
+daws92s.store/app2
+
