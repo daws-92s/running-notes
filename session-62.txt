@@ -1,0 +1,112 @@
+gateway
+========
+ingress controlled already removed
+aws ingress controller -> aws load balancer controller
+ingress is frozen, working but no updates. future deprecate
+
+ingress disadvantages
+=====================
+1. too many annotations. if any spelling mistake no error in cli
+2. no validation on annotations
+3. only support HTTP and HTTPS. TCP, UDP, gRPC no support
+4. basic routing only. host path and context path. header parameters, query params
+5. no role seperation. administrators and developers share the same resource.
+6. features are frozen
+
+app1.daws92s.store?key=value&key2=value2
+
+we need to migrate from ingress to gateway
+
+ALB
+alb_listener
+alb_rule
+
+target_group -> developer
+
+gateway class -> one class for one LB type. ALB/NLB. one resource across the cluster
+LoadBalancerConfiguration -> namespace level, what are the settings you are giving to gateway class(alb)
+Gateway -> adding the certificate to the listener. adding http listener as well, for redirecting. gateway refers LoadBalancerConfiguration
+
+ALB -> Listener -> Rule -> Target Group
+terraform -> straight approach. IaaC. TargetGroupBinding
+kubernetes -> its responsibility is not creating infra.
+
+EKS cluster -> control plane, nodes
+
+ingress  -> Gateway -> AWS LoadBalancer Controller(Operator)
+gatewayclass
+LoadBalancerConfiguration -> platform team/admin team
+gateway
+
+targetgroupconfiguration -> developer
+httproutes
+
+Init containers
+================
+shipping -> we should make sure mysql is also running.
+
+init containers run before main container runs. they are intended to be completed
+we can have multiple init containers, they run in sequence. every container should be completed
+if any of the init containar main container will not execute
+
+1. checking the dependencies
+2. run some migration scripts against database.
+3. any files to be downloaded
+4. fetching the secrets from secrets manager
+
+we can reduce the main container size and prevent unnecessary software installations.
+
+ESO for EKS
+============
+k8s secrets are not good, they are just encoded not encrypted. so we cant store in github
+
+we can use ESO for AWS, vault, any provider.
+
+ESO fetch the secrets and create k8s secrets. no need to maintain in github
+
+arn:aws:iam::160885265516:policy/roboshop-mysql-secret-reader
+
+eksctl create iamserviceaccount \
+--cluster=roboshop-dev \
+--namespace=roboshop \
+--name=mysql-secret-reader \
+--attach-policy-arn=arn:aws:iam::160885265516:policy/roboshop-mysql-secret-reader \
+--override-existing-serviceaccounts \
+--region us-east-1 \
+--approve
+
+helm repo add external-secrets https://charts.external-secrets.io
+helm repo update
+
+helm install external-secrets external-secrets/external-secrets \
+  -n external-secrets \
+  --create-namespace \
+  --set installCRDs=true
+
+
+eksctl delete iamserviceaccount \
+--cluster=roboshop-dev \
+--namespace=roboshop \
+--name=mysql-secret-reader \
+--region us-east-1 
+
+namespace
+pod
+configmap
+secrets
+services
+deployments
+daemonset
+statefulset
+pv, pvc, storage
+EBS EFS static and dynamic provisioning
+selectors -> nodeselector, nodeaffinity, podaffinity
+taints and tolerations
+health checks
+rbac
+ingress
+crd and operators
+gateway
+init containers
+eso operator
+helm
