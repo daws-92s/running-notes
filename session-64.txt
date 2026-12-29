@@ -1,0 +1,94 @@
+http://svc-name.<namespace>
+
+aws eks update-addon --cluster-name roboshop-dev --addon-name vpc-cni \
+    --resolve-conflicts PRESERVE --configuration-values '{"enableNetworkPolicy": "true"}'
+	
+VPC-CNI
+========
+pods are firstclass citizens in AWS VPC-CNI. they get Ip address like any other VM in VPC.
+
+Ethernet -> Ip
+WiFi -> Ip
+
+based on the instance type in AWS we get ENI. private ip addresses. each ENI have a certain number of private ip addresses
+
+3 ENI -> each CNI has 10 Ip. 30 Ip addresses, 1 Ip address used for instance private Ip
+58 Ip addresses are possible
+
+deployment strategies
+=====================
+a deployment how we replace old version with new version
+downtime, infra cost, how to rollback
+
+recreate
+-----------
+running -> v1
+upcoming -> v2
+
+stop v1, remove v1, download v2, start
+
+downtime -> yes
+extra infra -> no
+deployment speed -> slow
+rollback -> slow
+
+rolling update
+-------------
+4
+you will get 5th one. once it is ready. it will delete old one.
+
+downtime -> no
+extra infra -> very small
+rollback -> considerably fast
+deployment speed -> fast
+
+at a time our app serves 2 versions. v1 and v2. developers must handle this
+
+blue-green
+-----------
+running version -> blue
+upcoming version -> green
+
+blue -> 4
+green -> 4
+main service -> blue
+preview service -> green
+
+do a simple health check in green, if ok. then switch the route main svc -> green
+downtime -> no
+infra cost -> double
+rollback -> easy
+deployment -> little slow
+
+running version -> blue
+upcoming version -> green
+create pods, create preview-service, do some simple health checks
+
+kubectl patch service nginx -p '{"spec":{"selector":{"version":"green"}}}'
+kubectl scale deployment nginx-blue --replicas=0
+
+running version -> green 1.1.0
+
+upcoming blue -> blue 1.2.0
+
+present version -> blue -> 1.2.0
+previous version -> green -> 1.1.0
+
+canary
+------
+send particular % of traffic to new version
+5% to new version 
+95% to old version
+
+high traffic sensitive applications
+
+A/B testing
+-------
+based on geo location or based on user attributes like for internal employees, etc.
+features comparision, feedback, expermients, etc.
+
+shadow
+------
+version 2 is upcoming
+they will bring live traffic from version 1 to here. duplicate the traffic to version2. they will check the response. they make sure end user is not effected, no database changes. just to see how the new version is working with live traffic
+
