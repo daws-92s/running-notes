@@ -1,0 +1,62 @@
+1.37
+
+1.36 -> 1.37
+
+eks control plane needs a connection all traffic, all traffic to eks nodes
+
+eks_node_eks_control_plane
+
+eks_node should accept all traffic all protocol from control plane
+eks_control_plane should accept HTTPS 443 traffic from eks_node
+eks_control_plane should accept HTTPS 443 traffic from bastion
+
+pod-1 in node-1 wants to connect pod-2 in node-2
+
+pod-1 -> node-1 -> node-2 -> pod-2
+
+eks_node should accept traffic from other eks_nodes
+
+eks_node_eks_node
+
+OIDC provider
+IAM policy
+service account
+aws_load_balancer_controller
+
+1. upgrade control plane from 1.36 -> 1.37. dont upgrade nodes.
+control plane -> 1.37
+blue -> 1.36
+green -> 1.37
+
+2. cordon the blue nodes. scheduling disabled
+
+3. drain the blue nodes. pods will go to green
+
+4. PDB, in voluntary disruption cases like upgrade and drain. k8 checks PDB
+
+eks -> 1.37
+green -> 1.37
+
+1. we will disable all security groups from other teams. only admin team sg is allowed through bastion
+
+2. we will take backup of the cluster using aws backup
+
+3. upgrade control plane to 1.38
+
+4. create new node group blue with 1.38, now green is in 1.37
+
+5. cordon green nodes, scheduling disabled
+
+6. drain the nodes. applications with PDB will not have downtime. we already informed applications to setup PDB
+
+7. drain the nodes
+
+8. inform all the applications upgrade is completed. ask them to check their applications health.
+
+9. we can restore backup to new cluster
+
+
+delete frontend first
+cd roboshop-infra-eks-dev/93-aws-lb-controller 
+terraform destroy -auto-approve
+for i in 92-eks/ 80-frontend-alb/ 70-acm/ 30-bastion/ 20-sg-rules/ 10-sg/ 00-vpc/; do cd $i; terraform destroy -auto-approve; cd ..;done
